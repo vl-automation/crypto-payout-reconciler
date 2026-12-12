@@ -1,0 +1,12 @@
+.env
+.env*
+*.db
+.venv/
+AGENTS.md
+MEMORY_LOG.md
+PRIVATE_OPS.local.md
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+out/
