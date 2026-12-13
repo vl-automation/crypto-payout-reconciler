@@ -3,147 +3,220 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
 <title>Crypto Payout Reconciler · VL Automation</title>
-<meta name="description" content="Explore a synthetic month-end payout reconciliation. Trace Excel exceptions to the request and transfer exports.">
+<meta name="description" content="Local browser payout reconciliation for Web3 &amp; DAO exports. Compare approved payouts against wallet or Safe CSVs with zero uploads.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Crypto Payout Reconciler · VL Automation">
+<meta property="og:description" content="Local browser payout reconciliation for Web3 &amp; DAO exports. Compare approved payouts against wallet or Safe CSVs with zero uploads.">
+<meta property="og:image" content="https://vl-automation.github.io/og-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://vl-automation.github.io/og-preview.png">
 <style>
 *{box-sizing:border-box}
 :root{--ink:#112f45;--muted:#51697a;--line:#d8e3e9;--mint:#00725f;--mono:Consolas,monospace}
 body{margin:0;font:15px/1.5 "Segoe UI",Arial,sans-serif;background:#f3f6f8;color:var(--ink)}
 main,nav{width:min(1200px,93%);margin:auto}
 header{background:white;border-bottom:1px solid var(--line)}
-nav,.brand,.hero,.bar,.panelhead,.metric div,.actions,footer,.button,.label{display:flex;align-items:center;gap:10px}
-nav,.hero,.bar,.panelhead,.metric div,footer{justify-content:space-between}
-nav{height:64px;font-size:14px}
-.brand{font-size:17px;font-weight:700;letter-spacing:-.4px}
-.logo{width:33px;height:33px}
+nav,.brand,.nav-links,.hero,.bar,.panelhead,.metric div,.actions,footer,.button,.label,.checker-head,.checker-actions{display:flex;align-items:center;gap:10px}
+nav,.hero,.bar,.panelhead,.metric div,footer,.checker-head{justify-content:space-between}
+nav{min-height:62px;padding:8px 0;font-size:13px;flex-wrap:wrap}
+.brand{font-size:16px;font-weight:700;letter-spacing:-.4px;text-decoration:none}
+.logo{width:30px;height:30px;flex-shrink:0}
+.nav-links{flex-wrap:wrap;gap:4px}
+.nav-links a{text-decoration:none;font-weight:600;padding:5px 9px;border-radius:7px;color:var(--muted)}
+.nav-links a:hover{background:#eef4f7;color:var(--ink)}
+.nav-links a[aria-current=page]{background:#e1f6f1;color:var(--mint)}
 a{color:inherit;text-underline-offset:4px}
-nav a{text-decoration:none;font-weight:600}
-nav a:hover{text-decoration:underline}
 button,select{color:inherit;font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid #1973d3;outline-offset:2px}
 h1,h2,h3,p{margin:0}
-h1{font-size:clamp(30px,3.3vw,43px);letter-spacing:-.045em;line-height:1.15}
-h2{font-size:21px;letter-spacing:-.5px}
-.hero{margin:30px 0 22px}
-.hero p{margin-top:8px;font-size:16px;max-width:72ch;color:var(--muted)}
-.eyebrow{font:700 12px var(--mono);letter-spacing:1.2px;color:var(--mint);margin-bottom:10px}
-.button{border-radius:9px;background:#12364b;color:white;font-weight:600;padding:13px 18px;text-decoration:none;white-space:nowrap;justify-content:center}
-.button:hover{background:#1a506a}
-.button svg,.metric svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:clamp(28px,3.3vw,42px);letter-spacing:-.045em;line-height:1.15}
+h2{font-size:20px;letter-spacing:-.4px}
+.hero{margin:28px 0 20px;gap:16px}
+.hero p{margin-top:8px;font-size:15px;max-width:72ch;color:var(--muted)}
+.eyebrow{font:700 12px var(--mono);letter-spacing:1.2px;color:var(--mint);margin-bottom:8px}
+.button,.btn-primary{border-radius:9px;background:#12364b;color:white;font-weight:600;padding:11px 16px;text-decoration:none;white-space:nowrap;justify-content:center;border:1px solid #12364b;font-size:14px}
+.button:hover,.btn-primary:hover{background:#1a506a}
+.btn-secondary{border-radius:9px;background:white;color:var(--ink);font-weight:600;padding:10px 14px;border:1px solid #b7cbd6;font-size:14px}
+.btn-secondary:hover{border-color:var(--mint);background:#f2faf8}
+.btn-secondary:disabled,.btn-primary:disabled{opacity:.45;cursor:not-allowed}
+.button svg,.metric svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
 .metric,.panel{background:white;border:1px solid var(--line);border-radius:13px}
-.metric{text-align:left;padding:14px 17px;font-size:15px;font-weight:600}
-.metric b{font:700 29px/1.15 var(--mono)}
-.metric .icon{display:grid;place-items:center;border-radius:10px;width:34px;height:34px;background:var(--bg);color:var(--fg)}
+.metric{text-align:left;padding:14px 16px;font-size:14px;font-weight:600}
+.metric b{font:700 28px/1.15 var(--mono)}
+.metric .icon{display:grid;place-items:center;border-radius:10px;width:32px;height:32px;background:var(--bg);color:var(--fg)}
 .metric div{margin-bottom:6px}
 .metric:hover,.metric[aria-pressed=true]{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
-.bar{margin:23px 0 12px;flex-wrap:wrap}
+.checker{padding:18px 20px;margin:18px 0 4px}
+.checker-head{flex-wrap:wrap;margin-bottom:12px}
+.mode-pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;background:#e1f6f1;color:#056256}
+.mode-pill.custom{background:#e4edff;color:#1b4f9c}
+.checker-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:14px}
+.file-card{border:1px dashed #b9cbd5;border-radius:10px;padding:12px 14px;background:#f8fbfc;min-width:0}
+.file-card>label{display:block;font-weight:700;font-size:13px;margin-bottom:4px}
+.file-card small{display:block;font-size:12px;color:var(--muted);margin-bottom:8px}
+.file-card input[type=file]{width:100%;max-width:100%;font-size:12px}
+.map-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #e1eaef}
+.map-grid.hidden{display:none}
+.map-field{min-width:0}
+.map-field label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:2px}
+.map-field select{width:100%;font-size:12px;padding:5px 6px;border-radius:6px;border:1px solid #b7cbd6;background:white}
+.checker-actions{flex-wrap:wrap;gap:9px}
+.msg{margin-top:12px;font-size:13px;padding:10px 12px;border-radius:8px;display:none}
+.msg.show{display:block}.msg.err{background:#ffe8ea;color:#8c222b;border:1px solid #f4c2c7}.msg.ok{background:#e3f7f0;color:#05594e;border:1px solid #b8e8d7}
+.bar{margin:20px 0 12px;flex-wrap:wrap}
 #count,.label,.sub,.small{font-size:13px;color:var(--muted)}
 #count{font-weight:400;letter-spacing:0;margin-left:9px}
 select{border-radius:8px;border:1px solid #b7cbd6;background:white;padding:8px;color:var(--ink);font-weight:600}
 .layout{display:grid;grid-template-columns:1.65fr 1fr;gap:16px;align-items:start}
 .panel{min-width:0;overflow:hidden}
-table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}
-th,td{padding:11px 12px;border-bottom:1px solid #e3eaee;white-space:nowrap}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:13px}
+th,td{padding:10px 11px;border-bottom:1px solid #e3eaee;white-space:nowrap}
 th{background:#e7eef2;color:#40596c;font-size:12px}
 td{font-family:var(--mono);font-variant-numeric:tabular-nums}
 tr:last-child td{border:0}
 #lines tr{cursor:pointer}
 #lines tr:hover{background:#f0f9f8}
 #lines .selected{background:#e4f6f2;box-shadow:inset 4px 0 var(--mint)}
-#lines button{background:none;border:0;padding:0;font:600 14px var(--mono);text-align:left}
-td small{font:12px var(--mono);color:var(--muted)}
-.pill{background:var(--bg);color:var(--fg);border-radius:6px;display:inline-block;font:600 13px/1.4 "Segoe UI",Arial,sans-serif;padding:3px 8px}
+#lines button{background:none;border:0;padding:0;font:600 13px var(--mono);text-align:left;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+td small{font:11px var(--mono);color:var(--muted)}
+.pill{background:var(--bg);color:var(--fg);border-radius:6px;display:inline-block;font:600 12px/1.35 "Segoe UI",Arial,sans-serif;padding:3px 8px;margin:1px 2px 1px 0}
 .num{text-align:right}
 #trace{border-top:4px solid #147964;scroll-margin-top:10px}
-.panelhead{padding:15px 16px 11px}
+.panelhead{padding:15px 16px 11px;flex-wrap:wrap}
 h3{font-size:18px}
-#trace p{margin:0 16px 14px}
-#trace td,#trace th{padding:9px 10px}
-#trace td:first-child{font:13px "Segoe UI",Arial,sans-serif;color:var(--muted)}
+#trace p{margin:0 16px 14px;font-size:14px}
+#trace td,#trace th{padding:8px 10px;white-space:normal;overflow-wrap:anywhere}
+#trace td:first-child{font:13px "Segoe UI",Arial,sans-serif;color:var(--muted);white-space:nowrap}
 .changed{background:#fff2d9;color:#844000;font-weight:bold}
 .source{padding:12px 16px;font-size:13px;line-height:1.7;color:var(--muted);overflow-wrap:anywhere}
 .source b{color:var(--ink)}
 code{font-family:var(--mono)}
 .small{margin:12px 0}
-footer{padding:23px 26px;background:#102e43;color:white;margin:20px 0 24px;border-radius:15px}
+footer{padding:22px 26px;background:#102e43;color:white;margin:20px 0 24px;border-radius:15px}
 footer p{color:#d6e6ef;margin-top:4px}
-footer .button{background:#86ecd2;color:#093846}
+footer .button{background:#86ecd2;color:#093846;border-color:#86ecd2}
 footer .button:hover{background:#aff8e6}
 #back{display:none}
 @media(max-width:1120px){
 .layout{grid-template-columns:1.5fr 1fr;gap:10px}
-th,td,#trace th,#trace td{padding:10px 6px}
-.metric{padding:12px;font-size:14px}
-table,#lines button{font-size:13px}
+th,td,#trace th,#trace td{padding:9px 6px}
+.metric{padding:12px;font-size:13px}
+table,#lines button{font-size:12px}
 }
 @media(max-width:980px){
-.layout{grid-template-columns:1fr}
+.layout,.checker-grid{grid-template-columns:1fr}
 .metric{font-size:13px;padding:10px}
 #metrics{gap:7px}
 #back{display:block;margin:0 14px 14px;border:0;background:none;color:var(--mint);font-weight:bold}
 .hero,footer{align-items:start;flex-direction:column;gap:14px}
-th,td,#trace th,#trace td{padding:10px 12px}
+th,td,#trace th,#trace td{padding:9px 10px}
 }
 @media(max-width:700px){
 main,nav{width:92%}
-nav{height:56px;font-size:12px}
+nav{font-size:12px;gap:6px}
+.nav-links{width:100%}
+.nav-links a{padding:4px 7px;font-size:12px}
 .brand{font-size:15px;gap:6px}
-.logo{width:28px;height:28px}
-.hero{margin:22px 0 16px}
-.hero p{font-size:15px}
+.logo{width:26px;height:26px}
+.hero{margin:18px 0 14px}
+.hero p{font-size:14px}
 #metrics{grid-template-columns:1fr 1fr}
 .metric:last-child{grid-column:span 2}
 .metric{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.15}
 .metric div{margin:0}
-.metric b{font-size:22px;color:var(--fg)}
+.metric b{font-size:21px;color:var(--fg)}
 .metric .icon{display:none}
-.bar{margin-top:18px;gap:8px}
+.checker{padding:14px}
+.map-grid{grid-template-columns:1fr 1fr}
+.checker-actions button{width:100%}
+.bar{margin-top:16px;gap:8px}
 .label,select,.button{width:100%}
 #list thead{display:none}
 #list,#lines{display:block}
 #lines tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding:10px 12px;align-items:center;gap:5px}
-#lines td{padding:0;border:none}
+#lines td{padding:0;border:none;white-space:normal;overflow-wrap:anywhere}
 #lines td:nth-child(2){text-align:right}
 #lines td:nth-child(n+3){text-align:left;font-size:13px}
 #lines td:nth-child(n+3):before{content:attr(data-label);font:12px "Segoe UI",Arial,sans-serif;color:var(--muted);margin-right:6px}
 #lines td:last-child{grid-column:1/-1}
-#trace th,#trace td{padding:8px 5px;font-size:12px}
+#lines button{max-width:100%}
+#trace th,#trace td{padding:7px 5px;font-size:12px}
 #trace td:first-child{font-size:12px}
-.pill{font-size:12px;padding:3px 6px}
+.pill{font-size:11px;padding:2px 6px}
 footer{padding:18px}
 }
 </style>
 </head>
 <body>
-<header><nav aria-label="Project">
-<div class="brand"><svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#12364b"/><path d="M7 11l8 15 14-17M19 27l9-11" stroke="#80efd2" stroke-width="3.5" fill="none"/></svg>VL Automation</div>
-<a href="https://github.com/vl-automation/crypto-payout-reconciler" rel="noreferrer">View on GitHub ↗</a>
+<header><nav aria-label="Primary">
+<a class="brand" href="https://vl-automation.github.io/"><svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#12364b"/><path d="M7 11l8 15 14-17M19 27l9-11" stroke="#80efd2" stroke-width="3.5" fill="none"/></svg>VL Automation</a>
+<div class="nav-links">
+<a href="https://vl-automation.github.io/">Hub</a>
+<a href="https://vl-automation.github.io/ap-3way-match-validator/">3-Way Match</a>
+<a href="https://vl-automation.github.io/pdf-catalog-validator/">PDF Catalog</a>
+<a href="https://vl-automation.github.io/crypto-payout-reconciler/" aria-current="page">Crypto Payouts</a>
+<a href="https://vl-automation.github.io/csv-import-check/">CSV Check</a>
+<a href="https://github.com/vl-automation/crypto-payout-reconciler" rel="noreferrer">GitHub ↗</a>
+</div>
 </nav></header>
 <main>
 <div class="hero"><div>
-<div class="eyebrow">MONTH-END CLOSE &nbsp; / &nbsp; SYNTHETIC DATA</div>
+<div class="eyebrow">WEB3 &amp; DAO TREASURY &nbsp; / &nbsp; LOCAL BROWSER RECONCILER</div>
 <h1>Crypto Payout Reconciler</h1>
-<p>Compare a payroll or invoice export with on-chain transfers. Read-only checks turn two CSV files into a repeatable Excel report with a separate exceptions sheet.</p></div>
-<a class="button" download href="reconciliation.xlsx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download sample Excel</a></div>
+<p>Compare approved payouts with wallet or Safe transaction exports locally in your browser. BigInt 8-decimal math, EVM case-insensitive matching, and instant exception CSV export.</p></div>
+<a class="button" download href="reconciliation.xlsx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download Sample Excel</a></div>
 <div id="metrics" role="group" aria-label="Filter by result"></div>
+
+<section class="panel checker" aria-label="Local payout CSV reconciler">
+<div class="checker-head">
+<div><h2>Test Your Own Payouts Locally (0 bytes uploaded)</h2><p class="small" style="margin:3px 0 0">UTF-8 CSV/TSV/semicolon exports up to 2 MB and 10,000 rows each. Your files stay in this tab.</p></div>
+<span id="mode" class="mode-pill">Sample data (12 rows)</span>
+</div>
+<div class="checker-grid">
+<div class="file-card">
+<label for="reqFile">1. Approved Payouts CSV</label>
+<small>Auto-maps recipient, amount, token, network, optional tx/ref &amp; event index.</small>
+<input id="reqFile" type="file" accept=".csv,.tsv,.txt,text/csv">
+<div id="reqMap" class="map-grid hidden"></div>
+</div>
+<div class="file-card">
+<label for="trnFile">2. Wallet / Safe Transaction Export CSV</label>
+<small>Auto-maps recipient, amount, token, network, optional tx/ref, direction &amp; status.</small>
+<input id="trnFile" type="file" accept=".csv,.tsv,.txt,text/csv">
+<div id="trnMap" class="map-grid hidden"></div>
+</div>
+</div>
+<div class="checker-actions">
+<button type="button" id="runBtn" class="btn-primary">Run Local Check</button>
+<button type="button" id="dlSamplesBtn" class="btn-secondary">Download Sample CSVs</button>
+<button type="button" id="resetBtn" class="btn-secondary">Reset to Sample Data</button>
+<button type="button" id="exportBtn" class="btn-secondary">Export Exceptions CSV</button>
+</div>
+<div id="msg" class="msg" role="status" aria-live="polite"></div>
+</section>
+
 <div class="bar" id="filters"><h2>Payout review<span id="count" role="status"></span></h2>
 <label class="label">Show<select id="filter"></select></label></div>
 <div class="layout">
 <section class="panel" aria-label="Payout results">
-<table id="list"><thead><tr><th>Hash / event</th><th>Check</th><th class="num">Requested</th><th class="num">Transferred</th><th>CSV lines¹</th></tr></thead>
+<table id="list"><thead><tr><th>Hash / Ref</th><th>Check</th><th class="num">Requested</th><th class="num">Transferred</th><th>CSV lines¹</th></tr></thead>
 <tbody id="lines"></tbody></table></section>
 <section class="panel" id="trace" aria-live="polite" aria-label="Source comparison" tabindex="-1"></section>
 </div>
 <p class="small">¹ Request line / transfer line, counting each header as line 1. Select a row to compare the exports. A dash means no paired value.</p>
 <p class="small" id="scope"></p>
-<footer><div><h2>Fixed-scope pilot</h2><p>One closed month · Two read-only exports · No wallet keys</p></div>
+<footer><div><h2>Need a custom treasury format?</h2><p>One closed month · Two read-only CSV exports · Send only anonymized column headers or synthetic rows to start.</p></div>
 <a class="button" href="mailto:fishvl858@gmail.com?subject=Payout%20reconciliation%20pilot">Request a sample check ↗</a></footer>
 </main>
 <script>
-const data = [
+'use strict';
+const sampleData = [
   ["demo-01", "0", "0", "MATCHED", 120, 120, 0, 1, 1, 0, "TRC-20", "TRC-20", "USDT", "USDT", "recipient-A", "recipient-A", 2, 3],
   ["demo-01", "1", "1", "MATCHED", 35, 35, 0, 1, 1, 0, "TRC-20", "TRC-20", "USDT", "USDT", "recipient-I", "recipient-I", 10, 2],
   ["demo-02", "0", "0", "AMOUNT_MISMATCH", 240, 239.95, -0.05, 0.05, 0.05, 0, "Base", "Base", "USDC", "USDC", "recipient-B", "recipient-B", 3, 4],
@@ -158,88 +231,682 @@ const data = [
   ["demo-09", null, "0", "UNEXPECTED_TX", null, 42, null, null, 0.05, null, null, "Base", null, "USDC", null, "recipient-Z", null, 11]
 ];
 const names = {
- MATCHED:'Matched',MISSING_ONCHAIN:'Missing transfer',DUPLICATE_TX:'Duplicate tx',
- NETWORK_MISMATCH:'Network mismatch',AMOUNT_MISMATCH:'Amount mismatch',
- FEE_MISMATCH:'Fee mismatch',TOKEN_MISMATCH:'Token mismatch',
- RECIPIENT_MISMATCH:'Recipient mismatch',UNEXPECTED_TX:'Unexpected tx'
+  MATCHED: 'Matched',
+  MISSING_ONCHAIN: 'Missing payout',
+  DUPLICATE_TX: 'Duplicate transfer',
+  NETWORK_MISMATCH: 'Network mismatch',
+  AMOUNT_MISMATCH: 'Amount mismatch',
+  FAILED_TRANSFER: 'Failed transfer',
+  FEE_MISMATCH: 'Fee mismatch',
+  TOKEN_MISMATCH: 'Token mismatch',
+  RECIPIENT_MISMATCH: 'Recipient mismatch',
+  UNEXPECTED_TX: 'Unapproved transfer'
 };
-const colors = [
- ['#00664e','#d4f6e7','M4 12l5 5L20 6'],
- ['#6835a0','#eee4ff','M4 12h16M12 4v16'],
- ['#a12943','#ffe0e6','M8 8h12v12H8zM4 16V4h12'],
- ['#195090','#dcecff','M3 7h18m-4-4 4 4-4 4M21 17H3l4-4m-4 4 4 4'],
- ['#844000','#ffebcb','M12 4 2 20h20L12 4zm0 6v4m0 3v.1'],
- ['#735300','#fff0b6'],['#993574','#ffe3f4'],['#4d437e','#e8e5fa'],['#13596c','#cef3fa']
+const colors = {
+  MATCHED: ['#00664e', '#d4f6e7', 'M4 12l5 5L20 6'],
+  MISSING_ONCHAIN: ['#6835a0', '#eee4ff', 'M4 12h16M12 4v16'],
+  DUPLICATE_TX: ['#a12943', '#ffe0e6', 'M8 8h12v12H8zM4 16V4h12'],
+  NETWORK_MISMATCH: ['#195090', '#dcecff', 'M3 7h18m-4-4 4 4-4 4M21 17H3l4-4m-4 4 4 4'],
+  AMOUNT_MISMATCH: ['#844000', '#ffebcb', 'M12 4 2 20h20L12 4zm0 6v4m0 3v.1'],
+  FAILED_TRANSFER: ['#9a1f2d', '#ffdce0', 'M6 6l12 12M18 6 6 18'],
+  FEE_MISMATCH: ['#735300', '#fff0b6', ''],
+  TOKEN_MISMATCH: ['#993574', '#ffe3f4', ''],
+  RECIPIENT_MISMATCH: ['#4d437e', '#e8e5fa', ''],
+  UNEXPECTED_TX: ['#13596c', '#cef3fa', '']
+};
+const info = {
+  MATCHED: 'Both exports agree. Verified using exact scaled integer arithmetic.',
+  MISSING_ONCHAIN: 'Approved payout has no completed outbound transfer in the wallet export.',
+  DUPLICATE_TX: 'Repeated transaction key or duplicate outbound transfer. Affected rows stay unpaired for review.',
+  NETWORK_MISMATCH: 'The approved network differs from the network recorded on the transfer.',
+  AMOUNT_MISMATCH: 'Transfer amount differs from the approved payout amount.',
+  FAILED_TRANSFER: 'Transfer failed or reverted on-chain and is excluded from paid totals.',
+  FEE_MISMATCH: 'Payment amount matches, but the recorded fee differs from expected.',
+  TOKEN_MISMATCH: 'Approved and transferred tokens differ. Deltas stay blank across different tokens.',
+  RECIPIENT_MISMATCH: 'Recipient identifiers differ between the approved list and the transfer export.',
+  UNEXPECTED_TX: 'Outbound transfer has no matching entry in the approved payout list.'
+};
+
+const ALIASES = {
+  recipient: ['recipient', 'recipient_address', 'address', 'to', 'to_address', 'destination', 'wallet', 'beneficiary'],
+  amount: ['amount', 'value', 'payout_amount', 'net_amount', 'quantity', 'token_amount'],
+  token: ['token', 'asset', 'currency', 'symbol', 'token_symbol'],
+  network: ['network', 'chain', 'chain_name', 'blockchain'],
+  tx: ['tx_hash', 'txhash', 'transaction_hash', 'hash', 'safe_tx_hash', 'id', 'reference', 'payout_id', 'invoice_id'],
+  direction: ['direction', 'type', 'flow'],
+  status: ['status', 'tx_status', 'state'],
+  fee: ['fee', 'tx_fee', 'gas_fee'],
+  event_index: ['event_index', 'log_index', 'index']
+};
+const REQ_FIELDS = [
+  { key: 'recipient', label: 'Recipient *', req: true },
+  { key: 'amount', label: 'Amount *', req: true },
+  { key: 'token', label: 'Token *', req: true },
+  { key: 'network', label: 'Network (opt.)', req: false },
+  { key: 'tx', label: 'Tx / Ref (opt.)', req: false },
+  { key: 'fee', label: 'Fee (opt.)', req: false }
 ];
-const info={
- MATCHED:'Both exports agree. The event index separates the two transfers under this hash.',
- MISSING_ONCHAIN:'The request has no matching transfer in this export. Check the reporting window before treating it as unpaid.',
- DUPLICATE_TX:'One request and two transfers share the same hash and event index. All three rows stay unpaired for review.',
- NETWORK_MISMATCH:'The request specifies Solana. The transfer export lists Base for the same transaction.',
- AMOUNT_MISMATCH:'The transfer is 0.05 USDC short. The fees match and are checked separately.',
- FEE_MISMATCH:'The payment matches. The recorded fee exceeds the expected fee by 0.05 USDC.',
- TOKEN_MISMATCH:'The amounts use different tokens. The report leaves both deltas blank.',
- RECIPIENT_MISMATCH:'The recipient identifiers differ even though the amounts match.',
- UNEXPECTED_TX:'This transfer has no request in the supplied file. Check the source register.'
+const TRN_FIELDS = [
+  { key: 'recipient', label: 'Recipient *', req: true },
+  { key: 'amount', label: 'Amount *', req: true },
+  { key: 'token', label: 'Token *', req: true },
+  { key: 'network', label: 'Network (opt.)', req: false },
+  { key: 'tx', label: 'Tx / Ref (opt.)', req: false },
+  { key: 'direction', label: 'Direction (opt.)', req: false },
+  { key: 'status', label: 'Status (opt.)', req: false },
+  { key: 'fee', label: 'Fee (opt.)', req: false }
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const SCALE = 100000000n;
+const MAX_BYTES = 2000000;
+const MAX_ROWS = 10000;
+
+let data = sampleData;
+let isCustomMode = false;
+let ignoredIncomingCount = 0;
+let parsedReq = null;
+let parsedTrn = null;
+
+function setMsg(kind, text) {
+  const box = $('msg');
+  box.className = 'msg' + (text ? ' show ' + kind : '');
+  box.textContent = text || '';
+}
+
+function detectDelimiter(text) {
+  let firstLine = '';
+  let inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '"') inQ = !inQ;
+    if (!inQ && (c === '\n' || c === '\r')) break;
+    firstLine += c;
+  }
+  const counts = { ',': 0, ';': 0, '\t': 0 };
+  inQ = false;
+  for (let i = 0; i < firstLine.length; i++) {
+    const c = firstLine[i];
+    if (c === '"') inQ = !inQ;
+    else if (!inQ && c in counts) counts[c]++;
+  }
+  let best = ',', max = counts[','];
+  for (const d of [';', '\t']) {
+    if (counts[d] > max) { max = counts[d]; best = d; }
+  }
+  return best;
+}
+
+function parseCSV(text, fileLabel) {
+  text = text.replace(/^\uFEFF/, '');
+  if (!text.trim()) throw new Error(fileLabel + ': file is empty.');
+  const delim = detectDelimiter(text);
+  const out = [];
+  let row = [], val = '', inQ = false, endedQ = false;
+  for (let i = 0; i <= text.length; i++) {
+    const c = text[i] ?? '\n';
+    if (inQ) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { val += '"'; i++; }
+        else { inQ = false; endedQ = true; }
+      } else val += c;
+      continue;
+    }
+    if (c === delim || c === '\n' || c === '\r') {
+      row.push(val); val = ''; endedQ = false;
+      if (row.length > 100) throw new Error(fileLabel + ': too many columns (limit 100).');
+      if (c !== delim) {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        if (row.length > 1 || row[0] !== '') out.push(row);
+        row = [];
+        if (out.length > MAX_ROWS + 1) throw new Error(fileLabel + ': exceeds 10,000 rows limit.');
+      }
+      continue;
+    }
+    if (endedQ || (c === '"' && val)) throw new Error(fileLabel + ': malformed quotes on record ' + (out.length + 1) + '.');
+    if (c === '"') inQ = true;
+    else val += c;
+  }
+  if (inQ) throw new Error(fileLabel + ': unclosed quote on record ' + (out.length + 1) + '.');
+  if (out.length < 2) throw new Error(fileLabel + ': header found, but no data rows.');
+  const headers = out[0].map(h => h.trim());
+  if (headers.some(h => !h)) throw new Error(fileLabel + ': empty column header detected.');
+  const dataRows = [];
+  for (let i = 1; i < out.length; i++) {
+    if (out[i].length !== headers.length) {
+      throw new Error(fileLabel + ' line ' + (i + 1) + ': expected ' + headers.length + ' columns, got ' + out[i].length + '.');
+    }
+    dataRows.push({ line: i + 1, cells: out[i].map(v => v.trim()) });
+  }
+  return { headers, rows: dataRows, delim };
+}
+
+function normHeader(h) {
+  return h.toLowerCase().replace(/[\s-]+/g, '_').replace(/[^a-z0-9_]/g, '');
+}
+
+function autoMap(headers, fields) {
+  const norm = headers.map(normHeader);
+  const used = new Set();
+  const mapping = {};
+  for (const f of fields) {
+    const cands = ALIASES[f.key] || [f.key];
+    let idx = -1;
+    for (const c of cands) {
+      const i = norm.indexOf(c);
+      if (i !== -1 && !used.has(i)) { idx = i; break; }
+    }
+    mapping[f.key] = idx;
+    if (idx !== -1) used.add(idx);
+  }
+  const evIdx = norm.findIndex((h, i) => ALIASES.event_index.includes(h) && !used.has(i));
+  mapping.event_index = evIdx;
+  return mapping;
+}
+
+function renderMapper(containerId, headers, fields, mapping) {
+  const box = $(containerId);
+  box.replaceChildren();
+  box.classList.remove('hidden');
+  for (const f of fields) {
+    const wrap = document.createElement('div');
+    wrap.className = 'map-field';
+    const lbl = document.createElement('label');
+    const selId = containerId + '_' + f.key;
+    lbl.htmlFor = selId;
+    lbl.textContent = f.label;
+    const sel = document.createElement('select');
+    sel.id = selId;
+    sel.add(new Option(f.req ? '— select —' : '— none —', '-1'));
+    headers.forEach((h, i) => sel.add(new Option(h, String(i))));
+    sel.value = String(mapping[f.key] ?? -1);
+    wrap.append(lbl, sel);
+    box.append(wrap);
+  }
+}
+
+function readMapping(containerId, fields, autoEvIdx) {
+  const map = { event_index: autoEvIdx };
+  for (const f of fields) {
+    const sel = $(containerId + '_' + f.key);
+    map[f.key] = sel ? Number(sel.value) : -1;
+  }
+  return map;
+}
+
+function parseScaled(raw, fileLabel, line, field, allowZero) {
+  const s = raw.trim();
+  if (!/^(?:0|[1-9][0-9]{0,11})(?:\.[0-9]{1,8})?$/.test(s)) {
+    throw new Error(fileLabel + ' line ' + line + ': invalid ' + field + ' "' + s + '" (expected non-negative decimal with up to 8 fractional digits).');
+  }
+  const [w, f = ''] = s.split('.');
+  const scaled = BigInt(w) * SCALE + BigInt(f.padEnd(8, '0'));
+  if (!allowZero && scaled === 0n) {
+    throw new Error(fileLabel + ' line ' + line + ': zero ' + field + ' is not allowed.');
+  }
+  return scaled;
+}
+
+function fmtBig(v) {
+  if (v === null || v === undefined) return '—';
+  if (typeof v === 'number') return v.toFixed(2);
+  if (typeof v === 'string') return v;
+  const neg = v < 0n;
+  const abs = neg ? -v : v;
+  const whole = abs / SCALE;
+  const frac = (abs % SCALE).toString().padStart(8, '0').replace(/0+$/, '');
+  const shownFrac = frac.length < 2 ? frac.padEnd(2, '0') : frac;
+  return (neg ? '-' : '') + whole.toString() + '.' + shownFrac;
+}
+
+function normAddr(s) {
+  return /^0x[0-9a-fA-F]+$/i.test(s) ? s.toLowerCase() : s;
+}
+
+function normNet(s) {
+  return (s || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
+}
+
+function normTok(s) {
+  return (s || '').trim().toUpperCase();
+}
+
+function extractRecords(parsed, map, label, isTransfer) {
+  for (const f of ['recipient', 'amount', 'token']) {
+    if (map[f] < 0) throw new Error(label + ': please map the required "' + f + '" column.');
+  }
+  const out = [];
+  for (const r of parsed.rows) {
+    const c = r.cells;
+    const recipient = c[map.recipient];
+    const token = c[map.token];
+    if (!recipient) throw new Error(label + ' line ' + r.line + ': empty recipient.');
+    if (!token) throw new Error(label + ' line ' + r.line + ': empty token.');
+    const amount = parseScaled(c[map.amount], label, r.line, 'amount', false);
+    const fee = map.fee >= 0 && c[map.fee] !== '' ? parseScaled(c[map.fee], label, r.line, 'fee', true) : null;
+    const network = map.network >= 0 ? (c[map.network] || null) : null;
+    const tx = map.tx >= 0 ? (c[map.tx] || '') : '';
+    const event_index = map.event_index >= 0 ? (c[map.event_index] || '') : '';
+    const direction = isTransfer && map.direction >= 0 ? c[map.direction].toLowerCase() : '';
+    const status = isTransfer && map.status >= 0 ? c[map.status].toLowerCase() : '';
+    out.push({ line: r.line, recipient, token, amount, fee, network, tx, event_index, direction, status });
+  }
+  return out;
+}
+
+function makeReportRow(txLabel, a, b, status) {
+  const sameTok = a && b && normTok(a.token) === normTok(b.token);
+  const amtDelta = sameTok ? b.amount - a.amount : null;
+  const feeDelta = sameTok && a.fee !== null && b.fee !== null ? b.fee - a.fee : null;
+  return [
+    txLabel,
+    a ? (a.event_index || null) : null,
+    b ? (b.event_index || null) : null,
+    status,
+    a ? a.amount : null,
+    b ? b.amount : null,
+    amtDelta,
+    a ? a.fee : null,
+    b ? b.fee : null,
+    feeDelta,
+    a ? a.network : null,
+    b ? b.network : null,
+    a ? a.token : null,
+    b ? b.token : null,
+    a ? a.recipient : null,
+    b ? b.recipient : null,
+    a ? a.line : null,
+    b ? b.line : null
+  ];
+}
+
+function comparePair(txLabel, a, b) {
+  const issues = [];
+  if (a.network && b.network && normNet(a.network) !== normNet(b.network)) issues.push('NETWORK_MISMATCH');
+  if (normTok(a.token) !== normTok(b.token)) issues.push('TOKEN_MISMATCH');
+  if (normAddr(a.recipient) !== normAddr(b.recipient)) issues.push('RECIPIENT_MISMATCH');
+  if (a.amount !== b.amount) issues.push('AMOUNT_MISMATCH');
+  if (a.fee !== null && b.fee !== null && a.fee !== b.fee) issues.push('FEE_MISMATCH');
+  return makeReportRow(txLabel, a, b, issues.length ? issues.join(', ') : 'MATCHED');
+}
+
+function reconcileCustom(reqs, trns) {
+  const INCOMING = new Set(['incoming', 'in', 'receive', 'received', 'inbound', 'deposit', 'credit']);
+  const FAILED = new Set(['failed', 'fail', 'reverted', 'revert', 'error', 'rejected', 'cancelled', 'canceled']);
+  let ignoredIn = 0;
+  const paidTrns = [];
+  const failedTrns = [];
+  for (const t of trns) {
+    if (t.direction && INCOMING.has(t.direction)) { ignoredIn++; continue; }
+    if (t.status && FAILED.has(t.status)) { failedTrns.push(t); continue; }
+    paidTrns.push(t);
+  }
+
+  const results = [];
+  const reqHashes = new Set(reqs.map(r => normAddr(r.tx)).filter(Boolean));
+  const sharedHashMode = reqHashes.size > 0 && paidTrns.some(t => t.tx && reqHashes.has(normAddr(t.tx)));
+
+  if (sharedHashMode) {
+    const groups = new Map();
+    const put = (arr, side) => {
+      for (const r of arr) {
+        const key = r.tx ? normAddr(r.tx) : ('row-' + side + '-' + r.line);
+        if (!groups.has(key)) groups.set(key, { label: r.tx || ('line-' + r.line), a: [], b: [] });
+        groups.get(key)[side].push(r);
+      }
+    };
+    put(reqs, 'a');
+    put(paidTrns, 'b');
+    for (const { label, a, b } of groups.values()) {
+      const both = a.concat(b);
+      const indexed = both.every(r => r.event_index !== '');
+      const subKeys = indexed ? [...new Set(both.map(r => r.event_index))] : [''];
+      for (const sk of subKeys) {
+        const x = indexed ? a.filter(r => r.event_index === sk) : a;
+        const y = indexed ? b.filter(r => r.event_index === sk) : b;
+        if (Math.max(x.length, y.length) > 1) {
+          for (const r of x) results.push(makeReportRow(label, r, null, 'DUPLICATE_TX'));
+          for (const r of y) results.push(makeReportRow(label, null, r, 'DUPLICATE_TX'));
+        } else if (!x.length) {
+          results.push(makeReportRow(label, null, y[0], 'UNEXPECTED_TX'));
+        } else if (!y.length) {
+          results.push(makeReportRow(label, x[0], null, 'MISSING_ONCHAIN'));
+        } else {
+          results.push(comparePair(label, x[0], y[0]));
+        }
+      }
+    }
+  } else {
+    // Recipient-based reconciliation (typical DAO / Safe export without pre-known tx_hash)
+    const txCounts = new Map();
+    for (const t of paidTrns) {
+      if (t.tx) {
+        const k = normAddr(t.tx) + '|' + t.event_index;
+        txCounts.set(k, (txCounts.get(k) || 0) + 1);
+      }
+    }
+    const dupHashTrns = [];
+    const cleanTrns = [];
+    for (const t of paidTrns) {
+      const k = t.tx ? (normAddr(t.tx) + '|' + t.event_index) : '';
+      if (k && txCounts.get(k) > 1) dupHashTrns.push(t);
+      else cleanTrns.push(t);
+    }
+    for (const t of dupHashTrns) {
+      results.push(makeReportRow(t.tx || ('line-' + t.line), null, t, 'DUPLICATE_TX'));
+    }
+
+    const byRec = new Map();
+    const addRec = (r, side) => {
+      const k = normAddr(r.recipient);
+      if (!byRec.has(k)) byRec.set(k, { a: [], b: [] });
+      byRec.get(k)[side].push(r);
+    };
+    reqs.forEach(r => addRec(r, 'a'));
+    cleanTrns.forEach(t => addRec(t, 'b'));
+
+    for (const { a, b } of byRec.values()) {
+      const remA = [...a], remB = [...b];
+      const matchedTuples = new Set();
+      // Pass 1: exact match on (token, network, amount)
+      for (let i = remA.length - 1; i >= 0; i--) {
+        const ra = remA[i];
+        const j = remB.findIndex(rb =>
+          normTok(ra.token) === normTok(rb.token) &&
+          (!ra.network || !rb.network || normNet(ra.network) === normNet(rb.network)) &&
+          ra.amount === rb.amount
+        );
+        if (j !== -1) {
+          const rb = remB.splice(j, 1)[0];
+          remA.splice(i, 1);
+          const lbl = rb.tx || ra.tx || ('pay-' + ra.line);
+          results.push(comparePair(lbl, ra, rb));
+          matchedTuples.add(normTok(ra.token) + '|' + normNet(ra.network) + '|' + ra.amount.toString());
+        }
+      }
+      // Pass 2: extra wallet rows identical to an already-paid payout -> Duplicate transfer
+      for (let j = remB.length - 1; j >= 0; j--) {
+        const rb = remB[j];
+        const sig = normTok(rb.token) + '|' + normNet(rb.network) + '|' + rb.amount.toString();
+        if (matchedTuples.has(sig)) {
+          remB.splice(j, 1);
+          results.push(makeReportRow(rb.tx || ('tx-' + rb.line), null, rb, 'DUPLICATE_TX'));
+        }
+      }
+      // Pass 3: pair remaining 1-to-1 for same recipient to reveal amount/token/network mismatch
+      while (remA.length && remB.length) {
+        const ra = remA.shift();
+        const rb = remB.shift();
+        results.push(comparePair(rb.tx || ra.tx || ('pay-' + ra.line), ra, rb));
+      }
+      for (const ra of remA) results.push(makeReportRow(ra.tx || ('pay-' + ra.line), ra, null, 'MISSING_ONCHAIN'));
+      for (const rb of remB) results.push(makeReportRow(rb.tx || ('tx-' + rb.line), null, rb, 'UNEXPECTED_TX'));
+    }
+  }
+
+  for (const f of failedTrns) {
+    results.push(makeReportRow(f.tx || ('tx-' + f.line), null, f, 'FAILED_TRANSFER'));
+  }
+  return { results, ignoredIn };
+}
+
+function statusesOf(r) {
+  return r[3].split(', ');
+}
+
+function filtered(k) {
+  if (k === 'all') return data;
+  if (k === 'exceptions') return data.filter(r => r[3] !== 'MATCHED');
+  return data.filter(r => statusesOf(r).includes(k));
+}
+
+function styleOf(k) {
+  const c = colors[k] || ['#112f45', '#e7eef2'];
+  return '--fg:' + c[0] + ';--bg:' + c[1];
+}
+
+function pillsHtml(statusStr) {
+  return statusStr.split(', ').map(k => '<span class="pill" style="' + styleOf(k) + '">' + esc(names[k] || k) + '</span>').join('');
+}
+
+function makeIcon(p) {
+  return '<span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + p + '"/></svg></span>';
+}
+
+function rebuildControls() {
+  const sel = $('filter');
+  sel.replaceChildren();
+  const options = { exceptions: 'All exceptions', all: 'All rows', ...names };
+  for (const [key, label] of Object.entries(options)) {
+    const count = filtered(key).length;
+    if (key !== 'exceptions' && key !== 'all' && key !== 'MATCHED' && count === 0 && isCustomMode) continue;
+    sel.add(new Option(label + ' (' + count + ')', key));
+  }
+  const metricKeys = isCustomMode && filtered('FAILED_TRANSFER').length
+    ? ['MATCHED', 'MISSING_ONCHAIN', 'DUPLICATE_TX', 'FAILED_TRANSFER', 'AMOUNT_MISMATCH']
+    : ['MATCHED', 'MISSING_ONCHAIN', 'DUPLICATE_TX', 'NETWORK_MISMATCH', 'AMOUNT_MISMATCH'];
+  const box = $('metrics');
+  box.replaceChildren();
+  for (const k of metricKeys) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'metric';
+    button.dataset.type = k;
+    button.style.cssText = styleOf(k);
+    button.innerHTML = '<div><b>' + filtered(k).length + '</b>' + makeIcon(colors[k][2]) + '</div>' + esc(names[k]);
+    button.onclick = () => show($('filter').value === k ? 'exceptions' : k);
+    box.append(button);
+  }
+  $('exportBtn').disabled = filtered('exceptions').length === 0;
+  const reqCount = data.filter(r => r[16] != null).length;
+  const trnCount = data.filter(r => r[17] != null).length;
+  const ignText = ignoredIncomingCount ? ' Ignored incoming transfers: ' + ignoredIncomingCount + '.' : '';
+  $('scope').textContent = reqCount + ' approved rows and ' + trnCount + ' outbound transfers produce ' + data.length + ' report rows.' + ignText + ' Compares local CSV exports only — never connects to a wallet.';
+}
+
+function selectRow(r, move) {
+  if (!r) {
+    $('trace').innerHTML = '<div class="panelhead"><h3>Source rows</h3></div><p>No rows match the current filter.</p>';
+    return;
+  }
+  const idx = data.indexOf(r);
+  const stList = statusesOf(r);
+  document.querySelectorAll('#lines tr').forEach(tr => {
+    const active = Number(tr.dataset.index) === idx;
+    tr.classList.toggle('selected', active);
+    const btn = tr.querySelector('button');
+    if (btn) btn.setAttribute('aria-pressed', String(active));
+  });
+  const fields = [
+    ['Hash / Ref', r[16] ? r[0] : null, r[17] ? r[0] : null],
+    ['Event', r[1], r[2]],
+    ['Network', r[10], r[11]],
+    ['Token', r[12], r[13]],
+    ['Recipient', r[14], r[15]],
+    ['Amount', r[4], r[5]],
+    ['Fee', r[7], r[8]]
+  ];
+  const body = fields.map(([field, a, b]) => {
+    let isDiff = false;
+    if (a != null && b != null) {
+      if (field === 'Recipient') isDiff = normAddr(String(a)) !== normAddr(String(b));
+      else if (field === 'Token') isDiff = normTok(String(a)) !== normTok(String(b));
+      else if (field === 'Network') isDiff = normNet(String(a)) !== normNet(String(b));
+      else isDiff = a !== b;
+    }
+    const cls = isDiff ? ' class="changed"' : '';
+    const val = v => (typeof v === 'bigint' || typeof v === 'number') ? fmtBig(v) : (v ?? '—');
+    return '<tr><td>' + esc(field) + '</td><td' + cls + '>' + esc(val(a)) + '</td><td' + cls + '>' + esc(val(b)) + '</td></tr>';
+  }).join('');
+  const explain = stList.map(k => info[k] || k).join(' ');
+  const excIdx = filtered('exceptions').indexOf(r);
+  $('trace').innerHTML =
+    '<div class="panelhead"><h3>Source rows</h3><div>' + pillsHtml(r[3]) + '</div></div>' +
+    '<p>' + esc(explain) + '</p>' +
+    '<table><thead><tr><th>Field</th><th>Approved ' + (r[16] ? '#' + r[16] : '—') + '</th><th>Transfer ' + (r[17] ? '#' + r[17] : '—') + '</th></tr></thead><tbody>' + body + '</tbody></table>' +
+    '<div class="source"><b>CSV references</b><br>Approved line · ' + (r[16] ?? '—') + '<br>Transfer line · ' + (r[17] ?? '—') +
+    (isCustomMode ? '' : '<br>Excel · Reconciliation row ' + (idx + 5) + (r[3] === 'MATCHED' ? '' : ' · Exceptions row ' + (excIdx + 5))) +
+    '</div><button type="button" id="back">↑ Back to filters</button>';
+  $('back').onclick = () => { $('filter').focus({ preventScroll: true }); $('filters').scrollIntoView(); };
+  if (move && matchMedia('(max-width:980px)').matches) { $('trace').focus({ preventScroll: true }); $('trace').scrollIntoView({ block: 'start' }); }
+}
+
+function show(key) {
+  if (![...$('filter').options].some(o => o.value === key)) key = 'all';
+  $('filter').value = key;
+  const rows = filtered(key);
+  $('count').textContent = rows.length + ' of ' + data.length + ' rows';
+  document.querySelectorAll('.metric').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.type === key)));
+  $('lines').replaceChildren();
+  if (!rows.length) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td colspan="5">No rows match this filter.</td>';
+    $('lines').append(tr);
+    selectRow(null, false);
+    return;
+  }
+  rows.forEach(r => {
+    const tr = document.createElement('tr');
+    const idx = data.indexOf(r);
+    tr.dataset.index = idx;
+    const ev = r[1] ?? r[2];
+    const hashLabel = esc(r[0]) + (ev != null ? ' <small>/ ' + esc(ev) + '</small>' : '');
+    tr.innerHTML =
+      '<td><button type="button" aria-label="Inspect ' + esc(r[0]) + '">' + hashLabel + '</button></td>' +
+      '<td>' + pillsHtml(r[3]) + '</td>' +
+      '<td class="num" data-label="Approved">' + esc(fmtBig(r[4])) + '</td>' +
+      '<td class="num" data-label="Transfer">' + esc(fmtBig(r[5])) + '</td>' +
+      '<td data-label="CSV lines">' + (r[16] ?? '—') + ' / ' + (r[17] ?? '—') + '</td>';
+    tr.onclick = () => selectRow(r, true);
+    $('lines').append(tr);
+  });
+  selectRow(rows[0], false);
+}
+
+function csvCell(v) {
+  let s = v == null ? '' : (typeof v === 'bigint' ? fmtBig(v) : String(v));
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+function downloadBlob(filename, text) {
+  const blob = new Blob(['\uFEFF' + text], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportExceptions() {
+  const hdr = ['Transaction', 'Req. index', 'Chain index', 'Status', 'Requested', 'Received', 'Amount delta', 'Fee expected', 'Fee actual', 'Fee delta', 'Req. network', 'Chain network', 'Req. token', 'Chain token', 'Req. recipient', 'Chain recipient', 'Request line', 'Transfer line'];
+  const rows = filtered('exceptions');
+  const lines = [hdr.map(csvCell).join(',')];
+  for (const r of rows) {
+    lines.push(r.map((v, i) => (i >= 4 && i <= 9 && typeof v === 'number') ? csvCell(v.toFixed(2)) : csvCell(v)).join(','));
+  }
+  downloadBlob('payout_reconciliation_exceptions.csv', lines.join('\r\n') + '\r\n');
+}
+
+function downloadSamples() {
+  const approved = [
+    'payout_id,beneficiary,payout_amount,symbol,chain',
+    'PAY-101,0xAbCd1234567890aBcDeF1234567890AbCdEf1234,1250.50,USDC,Base',
+    'PAY-102,0x1111222233334444555566667777888899990000,400.00,USDT,Arbitrum',
+    'PAY-103,0x2222333344445555666677778888999900001111,850.00,USDC,Base',
+    'PAY-104,0x3333444455556666777788889999000011112222,300.00,USDC,Base'
+  ].join('\r\n') + '\r\n';
+  const wallet = [
+    'safe_tx_hash,to_address,token_amount,asset,chain_name,direction,tx_status',
+    '0xaaa111,0xabcd1234567890abcdef1234567890abcdef1234,1250.50,USDC,Base,outgoing,success',
+    '0xbbb222,0x1111222233334444555566667777888899990000,399.95,USDT,Arbitrum,outgoing,success',
+    '0xccc333,0x2222333344445555666677778888999900001111,850.00,USDC,Base,outgoing,failed',
+    '0xddd444,0x9999888877776666555544443333222211110000,500.00,USDC,Base,incoming,success',
+    '0xeee555,0x4444555566667777888899990000111122223333,95.00,USDC,Base,outgoing,success'
+  ].join('\r\n') + '\r\n';
+  downloadBlob('sample_approved_payouts.csv', approved);
+  setTimeout(() => downloadBlob('sample_wallet_export.csv', wallet), 250);
+}
+
+async function loadInputFile(input, label) {
+  const f = input.files && input.files[0];
+  if (!f) return null;
+  if (f.size > MAX_BYTES) throw new Error(label + ': file exceeds 2 MB limit.');
+  const buf = await f.arrayBuffer();
+  try { return parseCSV(new TextDecoder('utf-8', { fatal: true }).decode(buf), label); }
+  catch (e) { throw e instanceof TypeError ? new Error(label + ': file is not valid UTF-8.') : e; }
+}
+
+$('reqFile').onchange = async () => {
+  try {
+    parsedReq = await loadInputFile($('reqFile'), 'Approved Payouts CSV');
+    if (parsedReq) {
+      parsedReq.autoMap = autoMap(parsedReq.headers, REQ_FIELDS);
+      renderMapper('reqMap', parsedReq.headers, REQ_FIELDS, parsedReq.autoMap);
+      setMsg('', '');
+    } else $('reqMap').classList.add('hidden');
+  } catch (e) { parsedReq = null; $('reqMap').classList.add('hidden'); setMsg('err', e.message); }
 };
-const $=id=>document.getElementById(id);
-const types=Object.keys(names);
-const filtered=k=>data.filter(r=>k==='all'||(k==='exceptions'?r[3]!=='MATCHED':r[3]===k));
-const fmt=n=>n==null?'—':n.toFixed(2);
-const style=k=>'--fg:'+colors[types.indexOf(k)][0]+';--bg:'+colors[types.indexOf(k)][1];
-const pill=k=>'<span class="pill" style="'+style(k)+'">'+names[k]+'</span>';
-const makeIcon=p=>'<span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg></span>';
-const options={exceptions:'All exceptions',all:'All rows',...names};
-for(const [key,name] of Object.entries(options)){
- $('filter').add(new Option(name+' ('+filtered(key).length+')',key));
-}
-types.slice(0,5).forEach((k,i)=>{
- const button=document.createElement('button');
- button.className='metric';button.dataset.type=k;button.style.cssText=style(k);
- button.innerHTML='<div><b>'+filtered(k).length+'</b>'+makeIcon(colors[i][2])+'</div>'+names[k];
- button.onclick=()=>show($('filter').value===k?'exceptions':k);
- $('metrics').append(button);
-});
-function select(r,move){
- const idx=data.indexOf(r),k=r[3];
- document.querySelectorAll('#lines tr').forEach(tr=>{
-  const active=Number(tr.dataset.index)===idx;
-  tr.classList.toggle('selected',active);
-  tr.querySelector('button').setAttribute('aria-pressed',active);
- });
- const fields=[['Hash',r[16]?r[0]:null,r[17]?r[0]:null],['Event',r[1],r[2]],['Network',r[10],r[11]],['Token',r[12],r[13]],['Recipient',r[14],r[15]],['Amount',r[4],r[5]],['Fee',r[7],r[8]]];
- const body=fields.map(([field,a,b])=>{
-  const diff=a!=null&&b!=null&&a!==b?' class="changed"':'';
-  const val=v=>typeof v==='number'?fmt(v):(v??'—');
-  return '<tr><td>'+field+'</td><td'+diff+'>'+val(a)+'</td><td'+diff+'>'+val(b)+'</td></tr>';
- }).join('');
- const lines=(j)=>data.filter(t=>t[0]===r[0]&&(t[1]??t[2])===(r[1]??r[2])).map(t=>t[j]).filter(Boolean).join(', ')||'—';
- $('trace').innerHTML='<div class="panelhead"><h3>Source rows</h3>'+pill(k)+'</div><p>'+info[k]+'</p>'+
- '<table><thead><tr><th>Field</th><th>Request '+(r[16]?'#'+r[16]:'—')+'</th><th>Transfer '+(r[17]?'#'+r[17]:'—')+'</th></tr></thead><tbody>'+body+'</tbody></table>'+
- '<div class="source"><b>'+(k==='DUPLICATE_TX'?'All rows for this key':'CSV references')+'</b><br><code>payout_requests.csv</code> · '+lines(16)+'<br><code>onchain_transfers.csv</code> · '+lines(17)+
- '<br>Excel · Reconciliation row '+(idx+5)+(k==='MATCHED'?'':' · Exceptions row '+(filtered('exceptions').indexOf(r)+5))+'</div>'+
- '<button id="back">↑ Back to filters</button>';
- $('back').onclick=()=>{$('filter').focus({preventScroll:true});$('filters').scrollIntoView()};
- if(move&&matchMedia('(max-width:980px)').matches){$('trace').focus({preventScroll:true});$('trace').scrollIntoView({block:'start'})}
-}
-function show(key){
- $('filter').value=key;
- const rows=filtered(key);
- $('count').textContent=rows.length+' of '+data.length+' rows';
- document.querySelectorAll('.metric').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===key));
- $('lines').replaceChildren();
- rows.forEach(r=>{
-  const tr=document.createElement('tr');
-  tr.dataset.index=data.indexOf(r);
-  tr.innerHTML='<td><button aria-label="Inspect '+r[0]+', report row '+(data.indexOf(r)+5)+'">'+r[0]+' <small>/ '+(r[1]??r[2])+'</small></button></td><td>'+pill(r[3])+'</td>'+
-  '<td class="num" data-label="Request">'+fmt(r[4])+'</td><td class="num" data-label="Transfer">'+fmt(r[5])+'</td><td data-label="CSV lines">'+(r[16]??'—')+' / '+(r[17]??'—')+'</td>';
-  tr.onclick=()=>select(r,true);
-  $('lines').append(tr);
- });
- select(rows[0],false);
-}
-$('filter').onchange=e=>show(e.target.value);
-$('scope').textContent=data.filter(r=>r[16]).length+' requests and '+data.filter(r=>r[17]).length+' transfers produce '+data.length+' report rows. The duplicate count includes every affected source row. This sample compares exports only and never connects to a wallet.';
+
+$('trnFile').onchange = async () => {
+  try {
+    parsedTrn = await loadInputFile($('trnFile'), 'Wallet Export CSV');
+    if (parsedTrn) {
+      parsedTrn.autoMap = autoMap(parsedTrn.headers, TRN_FIELDS);
+      renderMapper('trnMap', parsedTrn.headers, TRN_FIELDS, parsedTrn.autoMap);
+      setMsg('', '');
+    } else $('trnMap').classList.add('hidden');
+  } catch (e) { parsedTrn = null; $('trnMap').classList.add('hidden'); setMsg('err', e.message); }
+};
+
+$('runBtn').onclick = () => {
+  try {
+    if (!parsedReq || !parsedTrn) throw new Error('Please select both CSV files (Approved Payouts CSV and Wallet Export CSV).');
+    const reqMap = readMapping('reqMap', REQ_FIELDS, parsedReq.autoMap.event_index);
+    const trnMap = readMapping('trnMap', TRN_FIELDS, parsedTrn.autoMap.event_index);
+    const reqs = extractRecords(parsedReq, reqMap, 'Approved Payouts CSV', false);
+    const trns = extractRecords(parsedTrn, trnMap, 'Wallet Export CSV', true);
+    const { results, ignoredIn } = reconcileCustom(reqs, trns);
+    data = results;
+    isCustomMode = true;
+    ignoredIncomingCount = ignoredIn;
+    const exc = filtered('exceptions').length;
+    $('mode').textContent = 'Custom CSVs (' + data.length + ' rows)';
+    $('mode').className = 'mode-pill custom';
+    setMsg('ok', 'Reconciled locally (0 bytes uploaded): ' + data.length + ' rows, ' + exc + ' exceptions' + (ignoredIn ? ', ' + ignoredIn + ' incoming ignored.' : '.'));
+    rebuildControls();
+    show(exc ? 'exceptions' : 'all');
+  } catch (e) {
+    setMsg('err', e.message || 'Could not reconcile CSV files.');
+  }
+};
+
+$('resetBtn').onclick = () => {
+  $('reqFile').value = '';
+  $('trnFile').value = '';
+  $('reqMap').classList.add('hidden');
+  $('trnMap').classList.add('hidden');
+  parsedReq = null;
+  parsedTrn = null;
+  data = sampleData;
+  isCustomMode = false;
+  ignoredIncomingCount = 0;
+  $('mode').textContent = 'Sample data (12 rows)';
+  $('mode').className = 'mode-pill';
+  setMsg('', '');
+  rebuildControls();
+  show('exceptions');
+};
+
+$('dlSamplesBtn').onclick = downloadSamples;
+$('exportBtn').onclick = exportExceptions;
+$('filter').onchange = e => show(e.target.value);
+
+rebuildControls();
 show('exceptions');
 </script>
 </body>
