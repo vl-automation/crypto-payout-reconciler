@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Crypto Payout Reconciler · VL Automation</title>
+<meta name="description" content="Explore a synthetic month-end payout reconciliation. Trace Excel exceptions to the request and transfer exports.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112f45;--muted:#51697a;--line:#d8e3e9;--mint:#00725f;--mono:Consolas,monospace}
+body{margin:0;font:15px/1.5 "Segoe UI",Arial,sans-serif;background:#f3f6f8;color:var(--ink)}
+main,nav{width:min(1200px,93%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+nav,.brand,.hero,.bar,.panelhead,.metric div,.actions,footer,.button,.label{display:flex;align-items:center;gap:10px}
+nav,.hero,.bar,.panelhead,.metric div,footer{justify-content:space-between}
+nav{height:64px;font-size:14px}
+.brand{font-size:17px;font-weight:700;letter-spacing:-.4px}
+.logo{width:33px;height:33px}
+a{color:inherit;text-underline-offset:4px}
+nav a{text-decoration:none;font-weight:600}
+nav a:hover{text-decoration:underline}
+button,select{color:inherit;font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #1973d3;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,3.3vw,43px);letter-spacing:-.045em;line-height:1.15}
+h2{font-size:21px;letter-spacing:-.5px}
+.hero{margin:30px 0 22px}
+.hero p{margin-top:8px;font-size:16px;max-width:72ch;color:var(--muted)}
+.eyebrow{font:700 12px var(--mono);letter-spacing:1.2px;color:var(--mint);margin-bottom:10px}
+.button{border-radius:9px;background:#12364b;color:white;font-weight:600;padding:13px 18px;text-decoration:none;white-space:nowrap;justify-content:center}
+.button:hover{background:#1a506a}
+.button svg,.metric svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.metric,.panel{background:white;border:1px solid var(--line);border-radius:13px}
+.metric{text-align:left;padding:14px 17px;font-size:15px;font-weight:600}
+.metric b{font:700 29px/1.15 var(--mono)}
+.metric .icon{display:grid;place-items:center;border-radius:10px;width:34px;height:34px;background:var(--bg);color:var(--fg)}
+.metric div{margin-bottom:6px}
+.metric:hover,.metric[aria-pressed=true]{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
+.bar{margin:23px 0 12px;flex-wrap:wrap}
+#count,.label,.sub,.small{font-size:13px;color:var(--muted)}
+#count{font-weight:400;letter-spacing:0;margin-left:9px}
+select{border-radius:8px;border:1px solid #b7cbd6;background:white;padding:8px;color:var(--ink);font-weight:600}
+.layout{display:grid;grid-template-columns:1.65fr 1fr;gap:16px;align-items:start}
+.panel{min-width:0;overflow:hidden}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}
+th,td{padding:11px 12px;border-bottom:1px solid #e3eaee;white-space:nowrap}
+th{background:#e7eef2;color:#40596c;font-size:12px}
+td{font-family:var(--mono);font-variant-numeric:tabular-nums}
+tr:last-child td{border:0}
+#lines tr{cursor:pointer}
+#lines tr:hover{background:#f0f9f8}
+#lines .selected{background:#e4f6f2;box-shadow:inset 4px 0 var(--mint)}
+#lines button{background:none;border:0;padding:0;font:600 14px var(--mono);text-align:left}
+td small{font:12px var(--mono);color:var(--muted)}
+.pill{background:var(--bg);color:var(--fg);border-radius:6px;display:inline-block;font:600 13px/1.4 "Segoe UI",Arial,sans-serif;padding:3px 8px}
+.num{text-align:right}
+#trace{border-top:4px solid #147964;scroll-margin-top:10px}
+.panelhead{padding:15px 16px 11px}
+h3{font-size:18px}
+#trace p{margin:0 16px 14px}
+#trace td,#trace th{padding:9px 10px}
+#trace td:first-child{font:13px "Segoe UI",Arial,sans-serif;color:var(--muted)}
+.changed{background:#fff2d9;color:#844000;font-weight:bold}
+.source{padding:12px 16px;font-size:13px;line-height:1.7;color:var(--muted);overflow-wrap:anywhere}
+.source b{color:var(--ink)}
+code{font-family:var(--mono)}
+.small{margin:12px 0}
+footer{padding:23px 26px;background:#102e43;color:white;margin:20px 0 24px;border-radius:15px}
+footer p{color:#d6e6ef;margin-top:4px}
+footer .button{background:#86ecd2;color:#093846}
+footer .button:hover{background:#aff8e6}
+#back{display:none}
+@media(max-width:1120px){
+.layout{grid-template-columns:1.5fr 1fr;gap:10px}
+th,td,#trace th,#trace td{padding:10px 6px}
+.metric{padding:12px;font-size:14px}
+table,#lines button{font-size:13px}
+}
+@media(max-width:980px){
+.layout{grid-template-columns:1fr}
+.metric{font-size:13px;padding:10px}
+#metrics{gap:7px}
+#back{display:block;margin:0 14px 14px;border:0;background:none;color:var(--mint);font-weight:bold}
+.hero,footer{align-items:start;flex-direction:column;gap:14px}
+th,td,#trace th,#trace td{padding:10px 12px}
+}
+@media(max-width:700px){
+main,nav{width:92%}
+nav{height:56px;font-size:12px}
+.brand{font-size:15px;gap:6px}
+.logo{width:28px;height:28px}
+.hero{margin:22px 0 16px}
+.hero p{font-size:15px}
+#metrics{grid-template-columns:1fr 1fr}
+.metric:last-child{grid-column:span 2}
+.metric{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.15}
+.metric div{margin:0}
+.metric b{font-size:22px;color:var(--fg)}
+.metric .icon{display:none}
+.bar{margin-top:18px;gap:8px}
+.label,select,.button{width:100%}
+#list thead{display:none}
+#list,#lines{display:block}
+#lines tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding:10px 12px;align-items:center;gap:5px}
+#lines td{padding:0;border:none}
+#lines td:nth-child(2){text-align:right}
+#lines td:nth-child(n+3){text-align:left;font-size:13px}
+#lines td:nth-child(n+3):before{content:attr(data-label);font:12px "Segoe UI",Arial,sans-serif;color:var(--muted);margin-right:6px}
+#lines td:last-child{grid-column:1/-1}
+#trace th,#trace td{padding:8px 5px;font-size:12px}
+#trace td:first-child{font-size:12px}
+.pill{font-size:12px;padding:3px 6px}
+footer{padding:18px}
+}
+</style>
+</head>
+<body>
+<header><nav aria-label="Project">
+<div class="brand"><svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#12364b"/><path d="M7 11l8 15 14-17M19 27l9-11" stroke="#80efd2" stroke-width="3.5" fill="none"/></svg>VL Automation</div>
+<a href="https://github.com/vl-automation/crypto-payout-reconciler" rel="noreferrer">View on GitHub ↗</a>
+</nav></header>
+<main>
+<div class="hero"><div>
+<div class="eyebrow">MONTH-END CLOSE &nbsp; / &nbsp; SYNTHETIC DATA</div>
+<h1>Crypto Payout Reconciler</h1>
+<p>Compare a payroll or invoice export with on-chain transfers. Read-only checks turn two CSV files into a repeatable Excel report with a separate exceptions sheet.</p></div>
+<a class="button" download href="reconciliation.xlsx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download sample Excel</a></div>
+<div id="metrics" role="group" aria-label="Filter by result"></div>
+<div class="bar" id="filters"><h2>Payout review<span id="count" role="status"></span></h2>
+<label class="label">Show<select id="filter"></select></label></div>
+<div class="layout">
+<section class="panel" aria-label="Payout results">
+<table id="list"><thead><tr><th>Hash / event</th><th>Check</th><th class="num">Requested</th><th class="num">Transferred</th><th>CSV lines¹</th></tr></thead>
+<tbody id="lines"></tbody></table></section>
+<section class="panel" id="trace" aria-live="polite" aria-label="Source comparison" tabindex="-1"></section>
+</div>
+<p class="small">¹ Request line / transfer line, counting each header as line 1. Select a row to compare the exports. A dash means no paired value.</p>
+<p class="small" id="scope"></p>
+<footer><div><h2>Fixed-scope pilot</h2><p>One closed month · Two read-only exports · No wallet keys</p></div>
+<a class="button" href="mailto:fishvl858@gmail.com?subject=Payout%20reconciliation%20pilot">Request a sample check ↗</a></footer>
+</main>
+<script>
+const data = [
+  ["demo-01", "0", "0", "MATCHED", 120, 120, 0, 1, 1, 0, "TRC-20", "TRC-20", "USDT", "USDT", "recipient-A", "recipient-A", 2, 3],
+  ["demo-01", "1", "1", "MATCHED", 35, 35, 0, 1, 1, 0, "TRC-20", "TRC-20", "USDT", "USDT", "recipient-I", "recipient-I", 10, 2],
+  ["demo-02", "0", "0", "AMOUNT_MISMATCH", 240, 239.95, -0.05, 0.05, 0.05, 0, "Base", "Base", "USDC", "USDC", "recipient-B", "recipient-B", 3, 4],
+  ["demo-03", "0", "0", "FEE_MISMATCH", 85, 85, 0, 0.1, 0.15, 0.05, "Arbitrum", "Arbitrum", "USDC", "USDC", "recipient-C", "recipient-C", 4, 5],
+  ["demo-04", "0", "0", "NETWORK_MISMATCH", 310, 310, 0, 0.02, 0.02, 0, "Solana", "Base", "USDT", "USDT", "recipient-D", "recipient-D", 5, 6],
+  ["demo-05", "0", null, "DUPLICATE_TX", 50, null, null, 0.01, null, null, "Base", null, "USDT", null, "recipient-E", null, 6, null],
+  ["demo-05", null, "0", "DUPLICATE_TX", null, 50, null, null, 0.01, null, null, "Base", null, "USDT", null, "recipient-E", null, 7],
+  ["demo-05", null, "0", "DUPLICATE_TX", null, 50, null, null, 0.01, null, null, "Base", null, "USDT", null, "recipient-E", null, 8],
+  ["demo-06", "0", null, "MISSING_ONCHAIN", 200, null, null, 1, null, null, "TRC-20", null, "USDT", null, "recipient-F", null, 7, null],
+  ["demo-07", "0", "0", "TOKEN_MISMATCH", 75, 75, null, 0.02, 0.02, null, "Solana", "Solana", "USDC", "USDT", "recipient-G", "recipient-G", 8, 9],
+  ["demo-08", "0", "0", "RECIPIENT_MISMATCH", 175, 175, 0, 0.1, 0.1, 0, "Arbitrum", "Arbitrum", "USDT", "USDT", "recipient-H", "recipient-X", 9, 10],
+  ["demo-09", null, "0", "UNEXPECTED_TX", null, 42, null, null, 0.05, null, null, "Base", null, "USDC", null, "recipient-Z", null, 11]
+];
+const names = {
+ MATCHED:'Matched',MISSING_ONCHAIN:'Missing transfer',DUPLICATE_TX:'Duplicate tx',
+ NETWORK_MISMATCH:'Network mismatch',AMOUNT_MISMATCH:'Amount mismatch',
+ FEE_MISMATCH:'Fee mismatch',TOKEN_MISMATCH:'Token mismatch',
+ RECIPIENT_MISMATCH:'Recipient mismatch',UNEXPECTED_TX:'Unexpected tx'
+};
+const colors = [
+ ['#00664e','#d4f6e7','M4 12l5 5L20 6'],
+ ['#6835a0','#eee4ff','M4 12h16M12 4v16'],
+ ['#a12943','#ffe0e6','M8 8h12v12H8zM4 16V4h12'],
+ ['#195090','#dcecff','M3 7h18m-4-4 4 4-4 4M21 17H3l4-4m-4 4 4 4'],
+ ['#844000','#ffebcb','M12 4 2 20h20L12 4zm0 6v4m0 3v.1'],
+ ['#735300','#fff0b6'],['#993574','#ffe3f4'],['#4d437e','#e8e5fa'],['#13596c','#cef3fa']
+];
+const info={
+ MATCHED:'Both exports agree. The event index separates the two transfers under this hash.',
+ MISSING_ONCHAIN:'The request has no matching transfer in this export. Check the reporting window before treating it as unpaid.',
+ DUPLICATE_TX:'One request and two transfers share the same hash and event index. All three rows stay unpaired for review.',
+ NETWORK_MISMATCH:'The request specifies Solana. The transfer export lists Base for the same transaction.',
+ AMOUNT_MISMATCH:'The transfer is 0.05 USDC short. The fees match and are checked separately.',
+ FEE_MISMATCH:'The payment matches. The recorded fee exceeds the expected fee by 0.05 USDC.',
+ TOKEN_MISMATCH:'The amounts use different tokens. The report leaves both deltas blank.',
+ RECIPIENT_MISMATCH:'The recipient identifiers differ even though the amounts match.',
+ UNEXPECTED_TX:'This transfer has no request in the supplied file. Check the source register.'
+};
+const $=id=>document.getElementById(id);
+const types=Object.keys(names);
+const filtered=k=>data.filter(r=>k==='all'||(k==='exceptions'?r[3]!=='MATCHED':r[3]===k));
+const fmt=n=>n==null?'—':n.toFixed(2);
+const style=k=>'--fg:'+colors[types.indexOf(k)][0]+';--bg:'+colors[types.indexOf(k)][1];
+const pill=k=>'<span class="pill" style="'+style(k)+'">'+names[k]+'</span>';
+const makeIcon=p=>'<span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg></span>';
+const options={exceptions:'All exceptions',all:'All rows',...names};
+for(const [key,name] of Object.entries(options)){
+ $('filter').add(new Option(name+' ('+filtered(key).length+')',key));
+}
+types.slice(0,5).forEach((k,i)=>{
+ const button=document.createElement('button');
+ button.className='metric';button.dataset.type=k;button.style.cssText=style(k);
+ button.innerHTML='<div><b>'+filtered(k).length+'</b>'+makeIcon(colors[i][2])+'</div>'+names[k];
+ button.onclick=()=>show($('filter').value===k?'exceptions':k);
+ $('metrics').append(button);
+});
+function select(r,move){
+ const idx=data.indexOf(r),k=r[3];
+ document.querySelectorAll('#lines tr').forEach(tr=>{
+  const active=Number(tr.dataset.index)===idx;
+  tr.classList.toggle('selected',active);
+  tr.querySelector('button').setAttribute('aria-pressed',active);
+ });
+ const fields=[['Hash',r[16]?r[0]:null,r[17]?r[0]:null],['Event',r[1],r[2]],['Network',r[10],r[11]],['Token',r[12],r[13]],['Recipient',r[14],r[15]],['Amount',r[4],r[5]],['Fee',r[7],r[8]]];
+ const body=fields.map(([field,a,b])=>{
+  const diff=a!=null&&b!=null&&a!==b?' class="changed"':'';
+  const val=v=>typeof v==='number'?fmt(v):(v??'—');
+  return '<tr><td>'+field+'</td><td'+diff+'>'+val(a)+'</td><td'+diff+'>'+val(b)+'</td></tr>';
+ }).join('');
+ const lines=(j)=>data.filter(t=>t[0]===r[0]&&(t[1]??t[2])===(r[1]??r[2])).map(t=>t[j]).filter(Boolean).join(', ')||'—';
+ $('trace').innerHTML='<div class="panelhead"><h3>Source rows</h3>'+pill(k)+'</div><p>'+info[k]+'</p>'+
+ '<table><thead><tr><th>Field</th><th>Request '+(r[16]?'#'+r[16]:'—')+'</th><th>Transfer '+(r[17]?'#'+r[17]:'—')+'</th></tr></thead><tbody>'+body+'</tbody></table>'+
+ '<div class="source"><b>'+(k==='DUPLICATE_TX'?'All rows for this key':'CSV references')+'</b><br><code>payout_requests.csv</code> · '+lines(16)+'<br><code>onchain_transfers.csv</code> · '+lines(17)+
+ '<br>Excel · Reconciliation row '+(idx+5)+(k==='MATCHED'?'':' · Exceptions row '+(filtered('exceptions').indexOf(r)+5))+'</div>'+
+ '<button id="back">↑ Back to filters</button>';
+ $('back').onclick=()=>{$('filter').focus({preventScroll:true});$('filters').scrollIntoView()};
+ if(move&&matchMedia('(max-width:980px)').matches){$('trace').focus({preventScroll:true});$('trace').scrollIntoView({block:'start'})}
+}
+function show(key){
+ $('filter').value=key;
+ const rows=filtered(key);
+ $('count').textContent=rows.length+' of '+data.length+' rows';
+ document.querySelectorAll('.metric').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===key));
+ $('lines').replaceChildren();
+ rows.forEach(r=>{
+  const tr=document.createElement('tr');
+  tr.dataset.index=data.indexOf(r);
+  tr.innerHTML='<td><button aria-label="Inspect '+r[0]+', report row '+(data.indexOf(r)+5)+'">'+r[0]+' <small>/ '+(r[1]??r[2])+'</small></button></td><td>'+pill(r[3])+'</td>'+
+  '<td class="num" data-label="Request">'+fmt(r[4])+'</td><td class="num" data-label="Transfer">'+fmt(r[5])+'</td><td data-label="CSV lines">'+(r[16]??'—')+' / '+(r[17]??'—')+'</td>';
+  tr.onclick=()=>select(r,true);
+  $('lines').append(tr);
+ });
+ select(rows[0],false);
+}
+$('filter').onchange=e=>show(e.target.value);
+$('scope').textContent=data.filter(r=>r[16]).length+' requests and '+data.filter(r=>r[17]).length+' transfers produce '+data.length+' report rows. The duplicate count includes every affected source row. This sample compares exports only and never connects to a wallet.';
+show('exceptions');
+</script>
+</body>
+</html>
