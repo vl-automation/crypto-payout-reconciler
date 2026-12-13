@@ -6,8 +6,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
 <title>Crypto Payout Reconciler · VL Automation</title>
+<link rel="canonical" href="https://vl-automation.github.io/crypto-payout-reconciler/">
 <meta name="description" content="Local browser payout reconciliation for Web3 &amp; DAO exports. Compare approved payouts against wallet or Safe CSVs with zero uploads.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://vl-automation.github.io/crypto-payout-reconciler/">
 <meta property="og:title" content="Crypto Payout Reconciler · VL Automation">
 <meta property="og:description" content="Local browser payout reconciliation for Web3 &amp; DAO exports. Compare approved payouts against wallet or Safe CSVs with zero uploads.">
 <meta property="og:image" content="https://vl-automation.github.io/og-preview.png">
@@ -60,7 +62,12 @@ h2{font-size:20px;letter-spacing:-.4px}
 .file-card{border:1px dashed #b9cbd5;border-radius:10px;padding:12px 14px;background:#f8fbfc;min-width:0}
 .file-card>label{display:block;font-weight:700;font-size:13px;margin-bottom:4px}
 .file-card small{display:block;font-size:12px;color:var(--muted);margin-bottom:8px}
-.file-card input[type=file]{width:100%;max-width:100%;font-size:12px}
+.file-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative}
+.sr-file{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.file-btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 14px;border-radius:8px;border:1px solid #96b2c2;background:white;color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.file-btn:hover{border-color:var(--mint);background:#eef9f6}
+.sr-file:focus-visible+.file-btn{outline:3px solid #1973d3;outline-offset:2px}
+.file-name{font-size:12px;font-family:var(--mono);color:var(--muted);overflow-wrap:anywhere;min-width:0}
 .map-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #e1eaef}
 .map-grid.hidden{display:none}
 .map-field{min-width:0}
@@ -121,7 +128,7 @@ th,td,#trace th,#trace td{padding:9px 10px}
 main,nav{width:92%}
 nav{font-size:12px;gap:6px}
 .nav-links{width:100%}
-.nav-links a{padding:4px 7px;font-size:12px}
+.nav-links a{padding:7px 10px;font-size:12px;min-height:36px;display:inline-flex;align-items:center}
 .brand{font-size:15px;gap:6px}
 .logo{width:26px;height:26px}
 .hero{margin:18px 0 14px}
@@ -182,13 +189,13 @@ footer{padding:18px}
 <div class="file-card">
 <label for="reqFile">1. Approved Payouts CSV</label>
 <small>Auto-maps recipient, amount, token, network, optional tx/ref &amp; event index.</small>
-<input id="reqFile" type="file" accept=".csv,.tsv,.txt,text/csv">
+<div class="file-pick"><input id="reqFile" class="sr-file" type="file" accept=".csv,.tsv,.txt,text/csv" aria-label="Choose Approved Payouts CSV"><label class="file-btn" for="reqFile">Choose CSV</label><span id="reqFileName" class="file-name">No file selected</span></div>
 <div id="reqMap" class="map-grid hidden"></div>
 </div>
 <div class="file-card">
 <label for="trnFile">2. Wallet / Safe Transaction Export CSV</label>
 <small>Auto-maps recipient, amount, token, network, optional tx/ref, direction &amp; status.</small>
-<input id="trnFile" type="file" accept=".csv,.tsv,.txt,text/csv">
+<div class="file-pick"><input id="trnFile" class="sr-file" type="file" accept=".csv,.tsv,.txt,text/csv" aria-label="Choose Wallet Export CSV"><label class="file-btn" for="trnFile">Choose CSV</label><span id="trnFileName" class="file-name">No file selected</span></div>
 <div id="trnMap" class="map-grid hidden"></div>
 </div>
 </div>
@@ -842,6 +849,8 @@ async function loadInputFile(input, label) {
 }
 
 $('reqFile').onchange = async () => {
+  const f = $('reqFile').files && $('reqFile').files[0];
+  $('reqFileName').textContent = f ? f.name : 'No file selected';
   try {
     parsedReq = await loadInputFile($('reqFile'), 'Approved Payouts CSV');
     if (parsedReq) {
@@ -853,6 +862,8 @@ $('reqFile').onchange = async () => {
 };
 
 $('trnFile').onchange = async () => {
+  const f = $('trnFile').files && $('trnFile').files[0];
+  $('trnFileName').textContent = f ? f.name : 'No file selected';
   try {
     parsedTrn = await loadInputFile($('trnFile'), 'Wallet Export CSV');
     if (parsedTrn) {
@@ -888,6 +899,8 @@ $('runBtn').onclick = () => {
 $('resetBtn').onclick = () => {
   $('reqFile').value = '';
   $('trnFile').value = '';
+  $('reqFileName').textContent = 'No file selected';
+  $('trnFileName').textContent = 'No file selected';
   $('reqMap').classList.add('hidden');
   $('trnMap').classList.add('hidden');
   parsedReq = null;
