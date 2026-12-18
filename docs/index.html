@@ -7,11 +7,11 @@
 <link rel="icon" href="data:,">
 <title>Crypto Payout Reconciler · VL Automation</title>
 <link rel="canonical" href="https://vl-automation.github.io/crypto-payout-reconciler/">
-<meta name="description" content="Local browser payout reconciliation for Web3 &amp; DAO exports. Compare approved payouts against wallet or Safe CSVs with zero uploads.">
+<meta name="description" content="Local browser payout reconciliation for Web3 &amp; DAO exports. Compare approved payouts against wallet or Safe CSVs locally in your browser without file uploads.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://vl-automation.github.io/crypto-payout-reconciler/">
 <meta property="og:title" content="Crypto Payout Reconciler · VL Automation">
-<meta property="og:description" content="Local browser payout reconciliation for Web3 &amp; DAO exports. Compare approved payouts against wallet or Safe CSVs with zero uploads.">
+<meta property="og:description" content="Local browser payout reconciliation for Web3 &amp; DAO exports. Compare approved payouts against wallet or Safe CSVs locally in your browser without file uploads.">
 <meta property="og:image" content="https://vl-automation.github.io/og-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -182,7 +182,7 @@ footer{padding:18px}
 
 <section class="panel checker" aria-label="Local payout CSV reconciler">
 <div class="checker-head">
-<div><h2>Test Your Own Payouts Locally (0 bytes uploaded)</h2><p class="small" style="margin:3px 0 0">UTF-8 CSV/TSV/semicolon exports up to 2 MB and 10,000 rows each. Your files stay in this tab.</p></div>
+<div><h2>Test Your Own Payouts Locally (in your browser)</h2><p class="small" style="margin:3px 0 0">UTF-8 CSV/TSV/semicolon exports up to 2 MB and 10,000 rows each. Your files stay in this tab.</p></div>
 <span id="mode" class="mode-pill">Sample data (12 rows)</span>
 </div>
 <div class="checker-grid">
@@ -888,7 +888,7 @@ $('runBtn').onclick = () => {
     const exc = filtered('exceptions').length;
     $('mode').textContent = 'Custom CSVs (' + data.length + ' rows)';
     $('mode').className = 'mode-pill custom';
-    setMsg('ok', 'Reconciled locally (0 bytes uploaded): ' + data.length + ' rows, ' + exc + ' exceptions' + (ignoredIn ? ', ' + ignoredIn + ' incoming ignored.' : '.'));
+    setMsg('ok', 'Reconciled locally in your browser: ' + data.length + ' rows, ' + exc + ' exceptions' + (ignoredIn ? ', ' + ignoredIn + ' incoming ignored.' : '.'));
     rebuildControls();
     show(exc ? 'exceptions' : 'all');
   } catch (e) {
